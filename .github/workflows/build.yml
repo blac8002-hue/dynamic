@@ -1,0 +1,18 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: |
+          unzip -o '*.zip'
+          sh gradlew assembleDebug > log.txt 2>&1 || { tail -n 20 log.txt; grep -A2 'error:' log.txt; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DynamicIsland
+          path: app/build/outputs/apk/debug/*.apk
